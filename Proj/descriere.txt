@@ -1,0 +1,37 @@
+Cafe Recipes
+
+Descriere
+Cafe Recipes este o aplicație web care păstrează rețetele băuturilor unei cafenele.
+Aplicația este folosită ca manual de barista nou angajați: în ea văd cum se prepară
+fiecare băutură, pas cu pas.
+
+Structura datelor
+Datele sunt organizate sub formă de arbore:
+
+Category
+└── Drink
+    └── Step
+        ├── Instruction
+        ├── Photo
+        ├── Ingredient (ml)
+        └── Brew Time (secs)
+
+- Category: o categorie din meniu (de exemplu: Cafea, Ceai).
+- Drink: o băutură din categoria respectivă.
+- Step: un pas din rețeta băuturii.
+- Un pas poate conține instrucțiuni, fotografii (salvate ca link), ingrediente cu
+  cantitatea în ml și timpul estimat în secunde.
+
+Funcționalități
+1. Gestionarea meniului: crearea, vizualizarea, modificarea și ștergerea categoriilor
+   și a băuturilor.
+2. Gestionarea rețetelor: fiecare băutură are pași de preparare; la fiecare pas se pot
+   adăuga instrucțiuni, fotografii, ingrediente cu cantitatea în ml și timpul estimat.
+3. Vizualizarea structurii arborescente: de la categorii până la pașii unei rețete.
+4. Modul interactiv de preparare: rețeta este urmată pas cu pas, cu un timer pentru
+   fiecare pas, pași marcați ca finalizați și un pahar desenat care se umple pe măsură
+   ce se adaugă ingredientele.
+5. Recalcularea cantităților după numărul de porții: cantitățile în ml se înmulțesc cu
+   numărul de porții, iar timpul de preparare rămâne același.
+6. Rezumat: numărul total de băuturi, numărul de pași dintr-o rețetă, cantitatea totală
+   de ingrediente și timpul estimat de preparare.
