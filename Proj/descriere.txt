@@ -35,3 +35,9 @@ Funcționalități
    numărul de porții, iar timpul de preparare rămâne același.
 6. Rezumat: numărul total de băuturi, numărul de pași dintr-o rețetă, cantitatea totală
    de ingrediente și timpul estimat de preparare.
+
+
+Tehnologii
+- Spring Boot (RESTful API)
+- H2 (bază de date)
+- interfață web simplă
