@@ -1,0 +1,37 @@
+package ro.uvt.cafe.models;
+
+import jakarta.persistence.CascadeType;
+import jakarta.persistence.Entity;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.OrderColumn;
+import java.util.ArrayList;
+import java.util.List;
+
+@Entity
+public abstract class CompositeElement extends Element {
+
+    private String name;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @OrderColumn
+    private List<Element> children = new ArrayList<>();
+
+    protected CompositeElement() {
+    }
+
+    protected CompositeElement(String name) {
+        this.name = name;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public List<Element> getChildren() {
+        return children;
+    }
+
+    public void add(Element child) {
+        children.add(child);
+    }
+}

@@ -1,0 +1,93 @@
+package ro.uvt.cafe.controllers;
+
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.server.ResponseStatusException;
+import ro.uvt.cafe.models.Category;
+import ro.uvt.cafe.models.CompositeElement;
+import ro.uvt.cafe.models.Drink;
+import ro.uvt.cafe.models.Element;
+import ro.uvt.cafe.models.Ingredient;
+import ro.uvt.cafe.models.Instruction;
+import ro.uvt.cafe.models.Photo;
+import ro.uvt.cafe.models.PrepTime;
+import ro.uvt.cafe.models.Step;
+import ro.uvt.cafe.persistence.ElementRepository;
+
+@RestController
+public class TreeController {
+
+    private final ElementRepository elementRepository;
+
+    public TreeController(ElementRepository elementRepository) {
+        this.elementRepository = elementRepository;
+    }
+
+    @PostMapping("/categories")
+    public ResponseEntity<Element> addCategory(@RequestBody ElementRequest request) {
+        Category category = elementRepository.save(new Category(request.name()));
+        return ResponseEntity.status(HttpStatus.CREATED).body(category);
+    }
+
+    @PostMapping("/categories/{id}/drinks")
+    public ResponseEntity<Element> addDrink(@PathVariable("id") Integer id, @RequestBody ElementRequest request) {
+        return addChild(findCategory(id), new Drink(request.name()));
+    }
+
+    @PostMapping("/drinks/{id}/steps")
+    public ResponseEntity<Element> addStep(@PathVariable("id") Integer id, @RequestBody ElementRequest request) {
+        return addChild(findDrink(id), new Step(request.name()));
+    }
+
+    @PostMapping("/steps/{id}/instructions")
+    public ResponseEntity<Element> addInstruction(@PathVariable("id") Integer id, @RequestBody ElementRequest request) {
+        return addChild(findStep(id), new Instruction(request.text()));
+    }
+
+    @PostMapping("/steps/{id}/photos")
+    public ResponseEntity<Element> addPhoto(@PathVariable("id") Integer id, @RequestBody ElementRequest request) {
+        return addChild(findStep(id), new Photo(request.url()));
+    }
+
+    @PostMapping("/steps/{id}/ingredients")
+    public ResponseEntity<Element> addIngredient(@PathVariable("id") Integer id, @RequestBody ElementRequest request) {
+        return addChild(findStep(id), new Ingredient(request.name(), request.ml()));
+    }
+
+    @PostMapping("/steps/{id}/prep-times")
+    public ResponseEntity<Element> addPrepTime(@PathVariable("id") Integer id, @RequestBody ElementRequest request) {
+        return addChild(findStep(id), new PrepTime(request.seconds()));
+    }
+
+    private ResponseEntity<Element> addChild(CompositeElement parent, Element child) {
+        Element savedChild = elementRepository.save(child);
+        parent.add(savedChild);
+        elementRepository.save(parent);
+        return ResponseEntity.status(HttpStatus.CREATED).body(savedChild);
+    }
+
+    private Category findCategory(Integer id) {
+        if (elementRepository.findById(id).orElse(null) instanceof Category category) {
+            return category;
+        }
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Category not found: " + id);
+    }
+
+    private Drink findDrink(Integer id) {
+        if (elementRepository.findById(id).orElse(null) instanceof Drink drink) {
+            return drink;
+        }
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Drink not found: " + id);
+    }
+
+    private Step findStep(Integer id) {
+        if (elementRepository.findById(id).orElse(null) instanceof Step step) {
+            return step;
+        }
+        throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Step not found: " + id);
+    }
+}

@@ -8,19 +8,21 @@ fiecare băutură, pas cu pas.
 Structura datelor
 Datele sunt organizate sub formă de arbore:
 
+
 Category
 └── Drink
     └── Step
         ├── Instruction
         ├── Photo
         ├── Ingredient (ml)
-        └── Brew Time (secs)
+        └── Prep Time (secs)
 
 - Category: o categorie din meniu (de exemplu: Cafea, Ceai).
 - Drink: o băutură din categoria respectivă.
 - Step: un pas din rețeta băuturii.
 - Un pas poate conține instrucțiuni, fotografii (salvate ca link), ingrediente cu
   cantitatea în ml și timpul estimat în secunde.
+
 
 Funcționalități
 1. Gestionarea meniului: crearea, vizualizarea, modificarea și ștergerea categoriilor
