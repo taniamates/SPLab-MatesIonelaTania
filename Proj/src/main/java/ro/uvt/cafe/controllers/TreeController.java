@@ -117,4 +117,8 @@ public class TreeController {
         findDrink(id).accept(visitor);
         return visitor;
     }
+    @GetMapping("/drinks/{id}")
+    public Drink getDrink(@PathVariable("id") Integer id) {
+        return findDrink(id);
+    }
 }
