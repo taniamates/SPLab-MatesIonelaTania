@@ -183,6 +183,24 @@
             padding-top: 18px;
             border-top: 1px solid #eee4d9;
         }
+
+        .title-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+        }
+        .prepare-link {
+            padding: 7px 14px;
+            border-radius: 4px;
+            background: #b5562b;
+            color: white;
+            text-decoration: none;
+        }
+        .prepare-link:hover {
+            background: #9a4823;
+        }
+
+
         .fade {
             animation: fade-in 0.25s ease-out;
         }
@@ -224,7 +242,7 @@
     ];
 
     let categories = [];
-    let selectedId = null;
+    let selectedId = Number(new URLSearchParams(location.search).get("drink")) || null;
     let activeStepId = null;
     let lastChoice = 0;
     const elements = new Map();
@@ -320,7 +338,13 @@
         const crumb = text("div", category.name, "crumb muted");
         crumb.addEventListener("click", () => select(category.id));
         content.appendChild(crumb);
-        content.appendChild(text("h2", drink.name, "title"));
+        const titleRow = document.createElement("div");
+        titleRow.className = "title-row";
+        titleRow.appendChild(text("h2", drink.name, "title"));
+        const prepare = text("a", "Prepară", "prepare-link");
+        prepare.href = "prepare.html?drink=" + drink.id;
+        titleRow.appendChild(prepare);
+        content.appendChild(titleRow);
         const meta = text("div", "", "muted");
         content.appendChild(meta);
         fillDrinkSummary(drink, meta);
