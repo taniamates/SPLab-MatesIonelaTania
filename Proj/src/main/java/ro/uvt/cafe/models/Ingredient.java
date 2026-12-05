@@ -29,4 +29,12 @@ public class Ingredient extends Element {
     public void accept(Visitor visitor) {
         visitor.visit(this);
     }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public void setMl(Integer ml) {
+        this.ml = ml;
+    }
 }

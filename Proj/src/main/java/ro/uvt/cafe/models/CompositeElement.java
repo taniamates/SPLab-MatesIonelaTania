@@ -41,4 +41,7 @@ public abstract class CompositeElement extends Element {
             child.accept(visitor);
         }
     }
+    public void setName(String name) {
+        this.name = name;
+    }
 }

@@ -209,19 +209,24 @@
         .link-button.quiet:hover {
             color: #a33a2a;
         }
-        .remove-leaf {
+        .leaf-action {
             visibility: hidden;
             margin-left: 10px;
-            padding: 0 6px;
+            padding: 0 4px;
             background: none;
             color: #8c7b6e;
+            font-size: 14px;
         }
-        .remove-leaf:hover {
+        .leaf-action:hover {
             background: none;
             color: #a33a2a;
         }
-        .line:hover .remove-leaf {
+        .line:hover .leaf-action {
             visibility: visible;
+        }
+        .edit-form {
+            flex: 1;
+            margin-top: 0;
         }
         .fade {
             animation: fade-in 0.25s ease-out;
@@ -256,6 +261,16 @@
 </main>
 
 <script>
+    const editFields = {
+        Category: [["name", "Nume", "text"]],
+        Drink: [["name", "Nume", "text"]],
+        Step: [["name", "Nume", "text"]],
+        Ingredient: [["name", "Ingredient", "text"], ["ml", "ml", "number"]],
+        PrepTime: [["seconds", "Secunde", "number"]],
+        Instruction: [["text", "Instrucțiune", "text"]],
+        Photo: [["url", "Link poză", "url"]]
+    };
+
     const stepOptions = [
         {label: "ingredient", path: "ingredients", fields: [["name", "Ingredient", "text"], ["ml", "ml", "number"]]},
         {label: "timp", path: "prep-times", fields: [["seconds", "Secunde", "number"]]},
@@ -266,6 +281,7 @@
     let categories = [];
     let selectedId = Number(new URLSearchParams(location.search).get("drink")) || null;
     let activeStepId = null;
+    let editingId = null;
     let lastChoice = 0;
     const elements = new Map();
     const parents = new Map();
@@ -300,6 +316,7 @@
     function select(id) {
         selectedId = id;
         activeStepId = null;
+        editingId = null;
         renderMenu();
         renderPanel();
     }
@@ -342,8 +359,16 @@
     function renderCategory(category, content) {
         const titleRow = document.createElement("div");
         titleRow.className = "title-row";
-        titleRow.appendChild(text("h2", category.name, "title"));
-        titleRow.appendChild(deleteButton(category, "Ștergi categoria „" + category.name + "” cu toate băuturile ei?"));
+        if (editingId === category.id) {
+            titleRow.appendChild(editForm(category));
+        } else {
+            titleRow.appendChild(text("h2", category.name, "title"));
+            const actions = document.createElement("div");
+            actions.className = "actions";
+            actions.appendChild(editButton(category, "link-button quiet"));
+            actions.appendChild(deleteButton(category, "Ștergi categoria „" + category.name + "” cu toate băuturile ei?"));
+            titleRow.appendChild(actions);
+        }
         content.appendChild(titleRow);
         if (category.children.length === 0) {
             content.appendChild(text("p", "Nu are încă nicio băutură.", "muted"));
@@ -366,14 +391,19 @@
         content.appendChild(crumb);
         const titleRow = document.createElement("div");
         titleRow.className = "title-row";
-        titleRow.appendChild(text("h2", drink.name, "title"));
-        const actions = document.createElement("div");
-        actions.className = "actions";
-        actions.appendChild(deleteButton(drink, "Ștergi băutura „" + drink.name + "” cu toți pașii ei?"));
-        const prepare = text("a", "Prepară", "prepare-link");
-        prepare.href = "prepare.html?drink=" + drink.id;
-        actions.appendChild(prepare);
-        titleRow.appendChild(actions);
+        if (editingId === drink.id) {
+            titleRow.appendChild(editForm(drink));
+        } else {
+            titleRow.appendChild(text("h2", drink.name, "title"));
+            const actions = document.createElement("div");
+            actions.className = "actions";
+            actions.appendChild(editButton(drink, "link-button quiet"));
+            actions.appendChild(deleteButton(drink, "Ștergi băutura „" + drink.name + "” cu toți pașii ei?"));
+            const prepare = text("a", "Prepară", "prepare-link");
+            prepare.href = "prepare.html?drink=" + drink.id;
+            actions.appendChild(prepare);
+            titleRow.appendChild(actions);
+        }
         content.appendChild(titleRow);
         const meta = text("div", "", "muted");
         content.appendChild(meta);
@@ -401,25 +431,35 @@
         const body = document.createElement("div");
         const head = document.createElement("div");
         head.className = "step-head";
-        head.appendChild(text("span", step.name, "step-name"));
-        const toggle = text("button", step.id === activeStepId ? "închide" : "adaugă", "link-button");
-        toggle.addEventListener("click", () => {
-            activeStepId = step.id === activeStepId ? null : step.id;
-            renderPanel();
-        });
-        const actions = document.createElement("div");
-        actions.className = "actions";
-        actions.appendChild(deleteButton(step, "Ștergi pasul „" + step.name + "” cu tot ce conține?"));
-        actions.appendChild(toggle);
-        head.appendChild(actions);
+        if (editingId === step.id) {
+            head.appendChild(editForm(step));
+        } else {
+            head.appendChild(text("span", step.name, "step-name"));
+            const toggle = text("button", step.id === activeStepId ? "închide" : "adaugă", "link-button");
+            toggle.addEventListener("click", () => {
+                activeStepId = step.id === activeStepId ? null : step.id;
+                renderPanel();
+            });
+            const actions = document.createElement("div");
+            actions.className = "actions";
+            actions.appendChild(editButton(step, "link-button quiet"));
+            actions.appendChild(deleteButton(step, "Ștergi pasul „" + step.name + "” cu tot ce conține?"));
+            actions.appendChild(toggle);
+            head.appendChild(actions);
+        }
         body.appendChild(head);
 
         if (step.children.length === 0) {
             body.appendChild(text("div", "Încă nimic în acest pas.", "line muted"));
         }
         for (const leaf of step.children) {
+            if (editingId === leaf.id) {
+                body.appendChild(editForm(leaf));
+                continue;
+            }
             const line = renderLeaf(leaf);
-            const remove = text("button", "×", "remove-leaf");
+            line.appendChild(editButton(leaf, "leaf-action"));
+            const remove = text("button", "×", "leaf-action");
             remove.addEventListener("click", () => deleteElement(leaf, "Ștergi acest element din pas?"));
             line.appendChild(remove);
             body.appendChild(line);
@@ -511,6 +551,56 @@
         });
 
         return box;
+    }
+
+    function editButton(element, className) {
+        const button = text("button", "modifică", className);
+        button.addEventListener("click", () => {
+            editingId = element.id;
+            renderPanel();
+        });
+        return button;
+    }
+
+    function editForm(element) {
+        const form = document.createElement("form");
+        form.className = "edit-form";
+        for (const [name, placeholder, type] of editFields[element.type]) {
+            const input = document.createElement("input");
+            input.name = name;
+            input.placeholder = placeholder;
+            input.type = type;
+            input.required = true;
+            input.value = element[name];
+            if (type === "number") {
+                input.min = 1;
+                input.style.flex = "0 0 90px";
+            }
+            form.appendChild(input);
+        }
+        form.appendChild(text("button", "Salvează", ""));
+        const cancel = text("button", "Anulează", "link-button quiet");
+        cancel.type = "button";
+        cancel.addEventListener("click", () => {
+            editingId = null;
+            renderPanel();
+        });
+        form.appendChild(cancel);
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            const body = {};
+            for (const input of form.querySelectorAll("input")) {
+                body[input.name] = input.type === "number" ? Number(input.value) : input.value;
+            }
+            await fetch("/elements/" + element.id, {
+                method: "PUT",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify(body)
+            });
+            editingId = null;
+            await loadData();
+        });
+        return form;
     }
 
     function deleteButton(element, question) {

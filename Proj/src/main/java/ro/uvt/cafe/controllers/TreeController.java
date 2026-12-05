@@ -23,7 +23,7 @@ import ro.uvt.cafe.persistence.CategoryRepository;
 import ro.uvt.cafe.visitors.SummaryVisitor;
 import java.util.Optional;
 import org.springframework.web.bind.annotation.DeleteMapping;
-
+import org.springframework.web.bind.annotation.PutMapping;
 @RestController
 public class TreeController {
 
@@ -135,5 +135,24 @@ public class TreeController {
             elementRepository.delete(element);
         }
         return ResponseEntity.noContent().build();
+    }
+
+    @PutMapping("/elements/{id}")
+    public Element updateElement(@PathVariable("id") Integer id, @RequestBody ElementRequest request) {
+        Element element = elementRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Element not found: " + id));
+        if (element instanceof CompositeElement composite) {
+            composite.setName(request.name());
+        } else if (element instanceof Ingredient ingredient) {
+            ingredient.setName(request.name());
+            ingredient.setMl(request.ml());
+        } else if (element instanceof Instruction instruction) {
+            instruction.setText(request.text());
+        } else if (element instanceof Photo photo) {
+            photo.setUrl(request.url());
+        } else if (element instanceof PrepTime prepTime) {
+            prepTime.setSeconds(request.seconds());
+        }
+        return elementRepository.save(element);
     }
 }
