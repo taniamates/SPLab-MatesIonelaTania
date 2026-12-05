@@ -17,16 +17,25 @@ import ro.uvt.cafe.models.Photo;
 import ro.uvt.cafe.models.PrepTime;
 import ro.uvt.cafe.models.Step;
 import ro.uvt.cafe.persistence.ElementRepository;
+import java.util.List;
+import org.springframework.web.bind.annotation.GetMapping;
+import ro.uvt.cafe.persistence.CategoryRepository;
 
 @RestController
 public class TreeController {
 
     private final ElementRepository elementRepository;
+    private final CategoryRepository categoryRepository;
 
-    public TreeController(ElementRepository elementRepository) {
+    public TreeController(ElementRepository elementRepository, CategoryRepository categoryRepository) {
         this.elementRepository = elementRepository;
+        this.categoryRepository = categoryRepository;
     }
 
+    @GetMapping("/categories")
+    public List<Category> getCategories() {
+        return categoryRepository.findAll();
+    }
     @PostMapping("/categories")
     public ResponseEntity<Element> addCategory(@RequestBody ElementRequest request) {
         Category category = elementRepository.save(new Category(request.name()));
