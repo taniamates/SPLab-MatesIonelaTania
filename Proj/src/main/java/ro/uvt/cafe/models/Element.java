@@ -17,4 +17,8 @@ public abstract class Element {
     public Integer getId() {
         return id;
     }
+
+    public String getType(){
+        return getClass().getSimpleName();
+    }
 }
