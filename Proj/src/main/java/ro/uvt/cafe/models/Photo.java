@@ -25,4 +25,7 @@ public class Photo extends Element {
     public void accept(Visitor visitor) {
         visitor.visit(this);
     }
+    public void setUrl(String url) {
+        this.url = url;
+    }
 }

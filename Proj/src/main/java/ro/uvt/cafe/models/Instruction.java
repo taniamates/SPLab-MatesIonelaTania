@@ -26,4 +26,8 @@ public class Instruction extends Element {
     public void accept(Visitor visitor) {
         visitor.visit(this);
     }
+
+    public void setText(String text) {
+        this.text = text;
+    }
 }

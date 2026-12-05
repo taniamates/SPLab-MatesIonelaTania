@@ -23,4 +23,7 @@ public class PrepTime extends Element {
     public void accept(Visitor visitor) {
         visitor.visit(this);
     }
+    public void setSeconds(Integer seconds) {
+        this.seconds = seconds;
+    }
 }
