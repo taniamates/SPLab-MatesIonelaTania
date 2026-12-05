@@ -183,7 +183,6 @@
             padding-top: 18px;
             border-top: 1px solid #eee4d9;
         }
-
         .title-row {
             display: flex;
             justify-content: space-between;
@@ -199,8 +198,31 @@
         .prepare-link:hover {
             background: #9a4823;
         }
-
-
+        .actions {
+            display: flex;
+            align-items: baseline;
+            gap: 18px;
+        }
+        .link-button.quiet {
+            color: #8c7b6e;
+        }
+        .link-button.quiet:hover {
+            color: #a33a2a;
+        }
+        .remove-leaf {
+            visibility: hidden;
+            margin-left: 10px;
+            padding: 0 6px;
+            background: none;
+            color: #8c7b6e;
+        }
+        .remove-leaf:hover {
+            background: none;
+            color: #a33a2a;
+        }
+        .line:hover .remove-leaf {
+            visibility: visible;
+        }
         .fade {
             animation: fade-in 0.25s ease-out;
         }
@@ -318,7 +340,11 @@
     }
 
     function renderCategory(category, content) {
-        content.appendChild(text("h2", category.name, "title"));
+        const titleRow = document.createElement("div");
+        titleRow.className = "title-row";
+        titleRow.appendChild(text("h2", category.name, "title"));
+        titleRow.appendChild(deleteButton(category, "Ștergi categoria „" + category.name + "” cu toate băuturile ei?"));
+        content.appendChild(titleRow);
         if (category.children.length === 0) {
             content.appendChild(text("p", "Nu are încă nicio băutură.", "muted"));
         }
@@ -341,9 +367,13 @@
         const titleRow = document.createElement("div");
         titleRow.className = "title-row";
         titleRow.appendChild(text("h2", drink.name, "title"));
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        actions.appendChild(deleteButton(drink, "Ștergi băutura „" + drink.name + "” cu toți pașii ei?"));
         const prepare = text("a", "Prepară", "prepare-link");
         prepare.href = "prepare.html?drink=" + drink.id;
-        titleRow.appendChild(prepare);
+        actions.appendChild(prepare);
+        titleRow.appendChild(actions);
         content.appendChild(titleRow);
         const meta = text("div", "", "muted");
         content.appendChild(meta);
@@ -377,14 +407,22 @@
             activeStepId = step.id === activeStepId ? null : step.id;
             renderPanel();
         });
-        head.appendChild(toggle);
+        const actions = document.createElement("div");
+        actions.className = "actions";
+        actions.appendChild(deleteButton(step, "Ștergi pasul „" + step.name + "” cu tot ce conține?"));
+        actions.appendChild(toggle);
+        head.appendChild(actions);
         body.appendChild(head);
 
         if (step.children.length === 0) {
             body.appendChild(text("div", "Încă nimic în acest pas.", "line muted"));
         }
         for (const leaf of step.children) {
-            body.appendChild(renderLeaf(leaf));
+            const line = renderLeaf(leaf);
+            const remove = text("button", "×", "remove-leaf");
+            remove.addEventListener("click", () => deleteElement(leaf, "Ștergi acest element din pas?"));
+            line.appendChild(remove);
+            body.appendChild(line);
         }
         if (step.id === activeStepId) {
             body.appendChild(addForm(stepOptions, "/steps/" + step.id));
@@ -394,15 +432,14 @@
     }
 
     function renderLeaf(leaf) {
+        const line = document.createElement("div");
+        line.className = "line";
         if (leaf.type === "Photo") {
             const image = document.createElement("img");
             image.className = "photo";
             image.src = leaf.url;
-            return image;
-        }
-        const line = document.createElement("div");
-        line.className = "line";
-        if (leaf.type === "Ingredient") {
+            line.appendChild(image);
+        } else if (leaf.type === "Ingredient") {
             line.appendChild(text("span", leaf.ml + " ml ", "amount"));
             line.appendChild(text("span", leaf.name, ""));
         } else if (leaf.type === "PrepTime") {
@@ -474,6 +511,24 @@
         });
 
         return box;
+    }
+
+    function deleteButton(element, question) {
+        const button = text("button", "șterge", "link-button quiet");
+        button.addEventListener("click", () => deleteElement(element, question));
+        return button;
+    }
+
+    async function deleteElement(element, question) {
+        if (!confirm(question)) {
+            return;
+        }
+        await fetch("/elements/" + element.id, {method: "DELETE"});
+        if (element.id === selectedId) {
+            const parent = parents.get(element.id);
+            selectedId = parent ? parent.id : null;
+        }
+        await loadData();
     }
 
     function text(tag, value, className) {
