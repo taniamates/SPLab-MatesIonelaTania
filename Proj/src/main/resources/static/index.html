@@ -3,262 +3,498 @@
 <head>
     <meta charset="UTF-8">
     <title>Cafe Recipes</title>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:wght@500;600&display=swap">
     <style>
         body {
-            font-family: Arial, sans-serif;
-            background: #f7f1ea;
-            color: #3b2a20;
-            max-width: 900px;
+            margin: 0;
+            background: #faf7f2;
+            color: #2e2520;
+            font-family: system-ui, "Segoe UI", sans-serif;
+            font-size: 16px;
+        }
+        .top {
+            max-width: 1000px;
             margin: 0 auto;
-            padding: 24px;
+            padding: 40px 24px 16px;
+            border-bottom: 1px solid #e7ddd2;
+            display: flex;
+            align-items: baseline;
+            justify-content: space-between;
+        }
+        h1, .category, .title, .number {
+            font-family: "Fraunces", Georgia, serif;
         }
         h1 {
-            color: #6f4e37;
+            margin: 0;
+            font-size: 34px;
+            font-weight: 600;
+        }
+        .muted {
+            color: #8c7b6e;
+        }
+        .layout {
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 24px;
+            display: grid;
+            grid-template-columns: 220px 1fr;
+            gap: 48px;
+        }
+        .menu {
+            border-right: 1px solid #e7ddd2;
+            padding-right: 24px;
+        }
+        .category {
+            margin: 18px 0 6px;
+            font-size: 19px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+        .category:first-child {
+            margin-top: 0;
+        }
+        .drink {
+            padding: 4px 0 4px 12px;
+            border-left: 2px solid transparent;
+            color: #5a4a40;
+            cursor: pointer;
+        }
+        .category:hover, .drink:hover {
+            color: #b5562b;
+        }
+        .selected {
+            color: #b5562b;
+            border-left-color: #b5562b;
+        }
+        .crumb {
+            font-size: 14px;
+            cursor: pointer;
+        }
+        .crumb:hover {
+            color: #b5562b;
+        }
+        .title {
+            margin: 4px 0;
+            font-size: 34px;
+            font-weight: 600;
+        }
+        .steps {
+            margin: 28px 0;
+        }
+        .step {
+            display: grid;
+            grid-template-columns: 44px 1fr;
+            gap: 12px;
+            padding: 18px 0;
+            border-top: 1px solid #eee4d9;
+        }
+        .number {
+            font-size: 28px;
+            line-height: 1;
+            color: #b5562b;
+        }
+        .step-head {
+            display: flex;
+            justify-content: space-between;
+            align-items: baseline;
+            margin-bottom: 6px;
+        }
+        .step-name {
+            font-weight: 600;
+        }
+        .line {
+            margin: 4px 0;
+        }
+        .amount {
+            font-weight: 600;
+        }
+        .photo {
+            max-width: 220px;
+            border-radius: 6px;
+            margin-top: 6px;
+        }
+        .link-button {
+            background: none;
+            color: #b5562b;
+            padding: 0;
+            border-radius: 0;
+        }
+        .link-button:hover {
+            background: none;
+            text-decoration: underline;
+        }
+        .list-item {
+            padding: 10px 0;
+            border-top: 1px solid #eee4d9;
+            cursor: pointer;
+        }
+        .list-item:hover {
+            color: #b5562b;
         }
         form {
             display: flex;
-            gap: 6px;
-            margin: 6px 0;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            margin-top: 12px;
         }
         input {
-            padding: 4px 6px;
-            border: 1px solid #c9b29b;
-            border-radius: 4px;
+            flex: 1;
+            min-width: 120px;
+            padding: 6px 2px;
+            border: none;
+            border-bottom: 1px solid #cdbfb2;
+            background: transparent;
+            font: inherit;
+        }
+        input:focus {
+            outline: none;
+            border-bottom-color: #b5562b;
         }
         button {
-            padding: 4px 10px;
+            padding: 7px 14px;
             border: none;
             border-radius: 4px;
-            background: #6f4e37;
-            color: white;
+            background: #2e2520;
+            color: #faf7f2;
+            font: inherit;
             cursor: pointer;
         }
-        .node {
-            margin: 6px 0 0 20px;
-            padding-left: 10px;
-            border-left: 2px solid #d9c4ae;
+        button:hover {
+            background: #4a3b31;
         }
-        .label {
+        .kinds {
             display: flex;
-            align-items: center;
-            gap: 8px;
+            gap: 14px;
+            margin-top: 12px;
         }
-        .badge {
-            font-size: 12px;
-            background: #e8d8c6;
-            border-radius: 10px;
-            padding: 2px 8px;
+        .kinds button {
+            background: none;
+            color: #8c7b6e;
+            padding: 2px 0;
+            border-radius: 0;
+            border-bottom: 1px solid transparent;
         }
-        .Category > .label {
-            font-size: 20px;
-            font-weight: bold;
+        .kinds button.active {
+            color: #2e2520;
+            border-bottom-color: #2e2520;
         }
-        .Drink > .label {
-            font-size: 17px;
-            font-weight: bold;
+        .new-step {
+            padding-top: 18px;
+            border-top: 1px solid #eee4d9;
         }
-        .photo {
-            max-width: 160px;
-            border-radius: 6px;
+        .fade {
+            animation: fade-in 0.25s ease-out;
         }
-        details {
-            margin: 4px 0 4px 20px;
-        }
-        summary {
-            cursor: pointer;
-            color: #6f4e37;
-        }
-
-        .summary {
-            display: flex;
-            gap: 12px;
-            margin-bottom: 16px;
-        }
-        .summary div {
-            background: #e8d8c6;
-            border-radius: 8px;
-            padding: 8px 12px;
-        }
-        .drink-summary {
-            font-size: 13px;
-            font-weight: normal;
-            color: #8a6d57;
+        @keyframes fade-in {
+            from {
+                opacity: 0;
+                transform: translateY(6px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
     </style>
 </head>
 <body>
-<h1>Cafe Recipes</h1>
-<div id="summary" class="summary"></div>
+<header class="top">
+    <h1>Cafe Recipes</h1>
+    <span id="summary" class="muted"></span>
+</header>
 
-<form id="category-form">
-    <input id="category-name" placeholder="Categorie nouă" required>
-    <button>Adaugă categoria</button>
-</form>
-
-<div id="tree"></div>
+<main class="layout">
+    <nav class="menu">
+        <div id="tree"></div>
+        <form id="category-form">
+            <input id="category-name" placeholder="Categorie nouă" required>
+            <button>Adaugă</button>
+        </form>
+    </nav>
+    <section id="panel"></section>
+</main>
 
 <script>
-    const labels = {
-        Category: "Categorie",
-        Drink: "Băutură",
-        Step: "Pas",
-        Instruction: "Instrucțiune",
-        Photo: "Poză",
-        Ingredient: "Ingredient",
-        PrepTime: "Timp"
-    };
+    const stepOptions = [
+        {label: "ingredient", path: "ingredients", fields: [["name", "Ingredient", "text"], ["ml", "ml", "number"]]},
+        {label: "timp", path: "prep-times", fields: [["seconds", "Secunde", "number"]]},
+        {label: "instrucțiune", path: "instructions", fields: [["text", "Ce face barista", "text"]]},
+        {label: "poză", path: "photos", fields: [["url", "Link către poză", "url"]]}
+    ];
 
-    const parentPaths = {
-        Category: "categories",
-        Drink: "drinks",
-        Step: "steps"
-    };
+    let categories = [];
+    let selectedId = null;
+    let activeStepId = null;
+    let lastChoice = 0;
+    const elements = new Map();
+    const parents = new Map();
 
-    const childForms = {
-        Category: [
-            {path: "drinks", button: "Adaugă băutura", fields: [["name", "Nume băutură", "text"]]}
-        ],
-        Drink: [
-            {path: "steps", button: "Adaugă pasul", fields: [["name", "Nume pas", "text"]]}
-        ],
-        Step: [
-            {path: "instructions", button: "Adaugă instrucțiunea", fields: [["text", "Instrucțiune", "text"]]},
-            {path: "photos", button: "Adaugă poza", fields: [["url", "Link poză", "url"]]},
-            {path: "ingredients", button: "Adaugă ingredientul", fields: [["name", "Ingredient", "text"], ["ml", "ml", "number"]]},
-            {path: "prep-times", button: "Adaugă timpul", fields: [["seconds", "Secunde", "number"]]}
-        ]
-    };
-
-    async function loadTree() {
+    async function loadData() {
         const response = await fetch("/categories");
-        const categories = await response.json();
-        const tree = document.getElementById("tree");
-        tree.innerHTML = "";
+        categories = await response.json();
+        elements.clear();
+        parents.clear();
         for (const category of categories) {
-            tree.appendChild(renderElement(category));
+            remember(category, null);
         }
+        if (selectedId === null) {
+            const firstDrink = categories.flatMap(category => category.children)[0];
+            if (firstDrink) {
+                selectedId = firstDrink.id;
+            }
+        }
+        renderMenu();
+        renderPanel();
         await loadSummary();
     }
-    async function loadSummary() {
-        const response = await fetch("/summary");
-        const summary = await response.json();
-        const summaryBox = document.getElementById("summary");
-        summaryBox.innerHTML = "";
-        const items = [
-            ["Băuturi", summary.drinks],
-            ["Pași", summary.steps],
-            ["Total ml", summary.totalMl],
-            ["Total secunde", summary.totalSeconds]
-        ];
-        for (const [title, value] of items) {
-            const box = document.createElement("div");
-            box.textContent = title + ": " + value;
-            summaryBox.appendChild(box);
+
+    function remember(element, parent) {
+        elements.set(element.id, element);
+        parents.set(element.id, parent);
+        for (const child of element.children || []) {
+            remember(child, element);
         }
     }
 
-    async function addDrinkSummary(drink, label) {
-        const response = await fetch("/drinks/" + drink.id + "/summary");
-        const summary = await response.json();
-        const info = document.createElement("span");
-        info.className = "drink-summary";
-        info.textContent = summary.steps + " pași · " + summary.totalMl + " ml · " + summary.totalSeconds + " s";
-        label.appendChild(info);
+    function select(id) {
+        selectedId = id;
+        activeStepId = null;
+        renderMenu();
+        renderPanel();
     }
 
-    function renderElement(element) {
-        const node = document.createElement("div");
-        node.className = "node " + element.type;
-
-        const label = document.createElement("div");
-        label.className = "label";
-        const badge = document.createElement("span");
-        badge.className = "badge";
-        badge.textContent = labels[element.type];
-        label.appendChild(badge);
-        label.appendChild(renderContent(element));
-        node.appendChild(label);
-        if (element.type === "Drink") {
-            addDrinkSummary(element, label);
+    function renderMenu() {
+        const tree = document.getElementById("tree");
+        tree.innerHTML = "";
+        if (categories.length === 0) {
+            tree.appendChild(text("p", "Meniul e gol.", "muted"));
         }
-
-        if (element.children) {
-            for (const child of element.children) {
-                node.appendChild(renderElement(child));
+        for (const category of categories) {
+            const title = text("div", category.name, "category" + (category.id === selectedId ? " selected" : ""));
+            title.addEventListener("click", () => select(category.id));
+            tree.appendChild(title);
+            for (const drink of category.children) {
+                const row = text("div", drink.name, "drink" + (drink.id === selectedId ? " selected" : ""));
+                row.addEventListener("click", () => select(drink.id));
+                tree.appendChild(row);
             }
-            node.appendChild(renderForms(element));
         }
-        return node;
     }
 
-    function renderContent(element) {
-        if (element.type === "Photo") {
+    function renderPanel() {
+        const panel = document.getElementById("panel");
+        panel.innerHTML = "";
+        const content = document.createElement("div");
+        content.className = "fade";
+        panel.appendChild(content);
+
+        const element = elements.get(selectedId);
+        if (!element) {
+            content.appendChild(text("p", "Adaugă o categorie în stânga, apoi o băutură în ea.", "muted"));
+        } else if (element.type === "Category") {
+            renderCategory(element, content);
+        } else {
+            renderDrink(element, content);
+        }
+    }
+
+    function renderCategory(category, content) {
+        content.appendChild(text("h2", category.name, "title"));
+        if (category.children.length === 0) {
+            content.appendChild(text("p", "Nu are încă nicio băutură.", "muted"));
+        }
+        for (const drink of category.children) {
+            const item = text("div", drink.name, "list-item");
+            item.addEventListener("click", () => select(drink.id));
+            content.appendChild(item);
+        }
+        content.appendChild(addForm(
+            [{label: "băutură", path: "drinks", fields: [["name", "Băutură nouă", "text"]]}],
+            "/categories/" + category.id
+        ));
+    }
+
+    function renderDrink(drink, content) {
+        const category = parents.get(drink.id);
+        const crumb = text("div", category.name, "crumb muted");
+        crumb.addEventListener("click", () => select(category.id));
+        content.appendChild(crumb);
+        content.appendChild(text("h2", drink.name, "title"));
+        const meta = text("div", "", "muted");
+        content.appendChild(meta);
+        fillDrinkSummary(drink, meta);
+
+        const steps = document.createElement("div");
+        steps.className = "steps";
+        drink.children.forEach((step, index) => steps.appendChild(renderStep(step, index + 1)));
+
+        const newStep = document.createElement("div");
+        newStep.className = "new-step";
+        newStep.appendChild(addForm(
+            [{label: "pas", path: "steps", fields: [["name", "Pas nou, de exemplu „Spumează laptele”", "text"]]}],
+            "/drinks/" + drink.id
+        ));
+        steps.appendChild(newStep);
+        content.appendChild(steps);
+    }
+
+    function renderStep(step, number) {
+        const row = document.createElement("div");
+        row.className = "step";
+        row.appendChild(text("div", number, "number"));
+
+        const body = document.createElement("div");
+        const head = document.createElement("div");
+        head.className = "step-head";
+        head.appendChild(text("span", step.name, "step-name"));
+        const toggle = text("button", step.id === activeStepId ? "închide" : "adaugă", "link-button");
+        toggle.addEventListener("click", () => {
+            activeStepId = step.id === activeStepId ? null : step.id;
+            renderPanel();
+        });
+        head.appendChild(toggle);
+        body.appendChild(head);
+
+        if (step.children.length === 0) {
+            body.appendChild(text("div", "Încă nimic în acest pas.", "line muted"));
+        }
+        for (const leaf of step.children) {
+            body.appendChild(renderLeaf(leaf));
+        }
+        if (step.id === activeStepId) {
+            body.appendChild(addForm(stepOptions, "/steps/" + step.id));
+        }
+        row.appendChild(body);
+        return row;
+    }
+
+    function renderLeaf(leaf) {
+        if (leaf.type === "Photo") {
             const image = document.createElement("img");
             image.className = "photo";
-            image.src = element.url;
+            image.src = leaf.url;
             return image;
         }
-        const text = document.createElement("span");
-        if (element.type === "Ingredient") {
-            text.textContent = element.name + " — " + element.ml + " ml";
-        } else if (element.type === "PrepTime") {
-            text.textContent = element.seconds + " s";
-        } else if (element.type === "Instruction") {
-            text.textContent = element.text;
+        const line = document.createElement("div");
+        line.className = "line";
+        if (leaf.type === "Ingredient") {
+            line.appendChild(text("span", leaf.ml + " ml ", "amount"));
+            line.appendChild(text("span", leaf.name, ""));
+        } else if (leaf.type === "PrepTime") {
+            line.appendChild(text("span", leaf.seconds + " secunde", "muted"));
         } else {
-            text.textContent = element.name;
+            line.textContent = leaf.text;
         }
-        return text;
+        return line;
     }
 
-    function renderForms(element) {
-        const details = document.createElement("details");
-        const summary = document.createElement("summary");
-        summary.textContent = "+ adaugă";
-        details.appendChild(summary);
-        for (const option of childForms[element.type]) {
-            const form = document.createElement("form");
-            for (const [name, placeholder, type] of option.fields) {
+    function addForm(options, parentUrl) {
+        const box = document.createElement("div");
+        let current = options.length > 1 ? lastChoice : 0;
+
+        const kinds = document.createElement("div");
+        kinds.className = "kinds";
+        if (options.length > 1) {
+            box.appendChild(kinds);
+        }
+
+        const form = document.createElement("form");
+        const fields = document.createElement("span");
+        fields.style.display = "contents";
+        form.appendChild(fields);
+        form.appendChild(text("button", "Adaugă", ""));
+        box.appendChild(form);
+
+        function showKinds() {
+            kinds.innerHTML = "";
+            options.forEach((option, index) => {
+                const kind = text("button", option.label, index === current ? "active" : "");
+                kind.type = "button";
+                kind.addEventListener("click", () => {
+                    current = index;
+                    lastChoice = index;
+                    showKinds();
+                    showFields();
+                });
+                kinds.appendChild(kind);
+            });
+        }
+
+        function showFields() {
+            fields.innerHTML = "";
+            for (const [name, placeholder, type] of options[current].fields) {
                 const input = document.createElement("input");
                 input.name = name;
                 input.placeholder = placeholder;
                 input.type = type;
                 input.required = true;
-                form.appendChild(input);
-            }
-            const button = document.createElement("button");
-            button.textContent = option.button;
-            form.appendChild(button);
-            form.addEventListener("submit", async event => {
-                event.preventDefault();
-                const body = {};
-                for (const input of form.querySelectorAll("input")) {
-                    body[input.name] = input.type === "number" ? Number(input.value) : input.value;
+                if (type === "number") {
+                    input.min = 1;
+                    input.style.flex = "0 0 90px";
                 }
-                await postJson("/" + parentPaths[element.type] + "/" + element.id + "/" + option.path, body);
-            });
-            details.appendChild(form);
+                fields.appendChild(input);
+            }
         }
-        return details;
+
+        showKinds();
+        showFields();
+
+        form.addEventListener("submit", async event => {
+            event.preventDefault();
+            const body = {};
+            for (const input of fields.querySelectorAll("input")) {
+                body[input.name] = input.type === "number" ? Number(input.value) : input.value;
+            }
+            await postJson(parentUrl + "/" + options[current].path, body);
+        });
+
+        return box;
+    }
+
+    function text(tag, value, className) {
+        const node = document.createElement(tag);
+        node.textContent = value;
+        node.className = className;
+        return node;
+    }
+
+    async function fillDrinkSummary(drink, meta) {
+        const response = await fetch("/drinks/" + drink.id + "/summary");
+        const summary = await response.json();
+        meta.textContent = count(summary.steps, "pas", "pași") + " · " + summary.totalMl + " ml · " + summary.totalSeconds + " secunde";
+    }
+
+    async function loadSummary() {
+        const response = await fetch("/summary");
+        const summary = await response.json();
+        document.getElementById("summary").textContent =
+            count(summary.drinks, "băutură", "băuturi") + " · " + count(summary.steps, "pas", "pași") + " · " + summary.totalMl + " ml";
+    }
+
+    function count(number, one, many) {
+        return number + " " + (number === 1 ? one : many);
     }
 
     async function postJson(url, body) {
-        await fetch(url, {
+        const response = await fetch(url, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
             body: JSON.stringify(body)
         });
-        await loadTree();
+        await loadData();
+        return response.json();
     }
 
     document.getElementById("category-form").addEventListener("submit", async event => {
         event.preventDefault();
         const input = document.getElementById("category-name");
-        await postJson("/categories", {name: input.value});
+        const category = await postJson("/categories", {name: input.value});
         input.value = "";
+        select(category.id);
     });
 
-    loadTree();
+    loadData();
 </script>
 </body>
 </html>
