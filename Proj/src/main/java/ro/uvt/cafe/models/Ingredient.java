@@ -1,6 +1,7 @@
 package ro.uvt.cafe.models;
 
 import jakarta.persistence.Entity;
+import ro.uvt.cafe.visitors.Visitor;
 
 @Entity
 public class Ingredient extends Element {
@@ -22,5 +23,10 @@ public class Ingredient extends Element {
 
     public Integer getMl() {
         return ml;
+    }
+
+    @Override
+    public void accept(Visitor visitor) {
+        visitor.visit(this);
     }
 }

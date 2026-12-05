@@ -20,6 +20,7 @@ import ro.uvt.cafe.persistence.ElementRepository;
 import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import ro.uvt.cafe.persistence.CategoryRepository;
+import ro.uvt.cafe.visitors.SummaryVisitor;
 
 @RestController
 public class TreeController {
@@ -98,5 +99,22 @@ public class TreeController {
             return step;
         }
         throw new ResponseStatusException(HttpStatus.NOT_FOUND, "Step not found: " + id);
+    }
+
+
+    @GetMapping("/summary")
+    public SummaryVisitor getSummary() {
+        SummaryVisitor visitor = new SummaryVisitor();
+        for (Category category : categoryRepository.findAll()) {
+            category.accept(visitor);
+        }
+        return visitor;
+    }
+
+    @GetMapping("/drinks/{id}/summary")
+    public SummaryVisitor getDrinkSummary(@PathVariable("id") Integer id) {
+        SummaryVisitor visitor = new SummaryVisitor();
+        findDrink(id).accept(visitor);
+        return visitor;
     }
 }

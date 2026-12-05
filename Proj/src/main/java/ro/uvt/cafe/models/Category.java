@@ -1,6 +1,7 @@
 package ro.uvt.cafe.models;
 
 import jakarta.persistence.Entity;
+import ro.uvt.cafe.visitors.Visitor;
 
 @Entity
 public class Category extends CompositeElement {
@@ -10,5 +11,11 @@ public class Category extends CompositeElement {
 
     public Category(String name) {
         super(name);
+    }
+
+    @Override
+    public void accept(Visitor visitor) {
+        visitor.visit(this);
+        acceptChildren(visitor);
     }
 }

@@ -2,6 +2,7 @@ package ro.uvt.cafe.models;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import ro.uvt.cafe.visitors.Visitor;
 
 @Entity
 public class Instruction extends Element {
@@ -18,5 +19,11 @@ public class Instruction extends Element {
 
     public String getText() {
         return text;
+    }
+
+
+    @Override
+    public void accept(Visitor visitor) {
+        visitor.visit(this);
     }
 }

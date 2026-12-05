@@ -68,10 +68,27 @@
             cursor: pointer;
             color: #6f4e37;
         }
+
+        .summary {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 16px;
+        }
+        .summary div {
+            background: #e8d8c6;
+            border-radius: 8px;
+            padding: 8px 12px;
+        }
+        .drink-summary {
+            font-size: 13px;
+            font-weight: normal;
+            color: #8a6d57;
+        }
     </style>
 </head>
 <body>
 <h1>Cafe Recipes</h1>
+<div id="summary" class="summary"></div>
 
 <form id="category-form">
     <input id="category-name" placeholder="Categorie nouă" required>
@@ -120,6 +137,33 @@
         for (const category of categories) {
             tree.appendChild(renderElement(category));
         }
+        await loadSummary();
+    }
+    async function loadSummary() {
+        const response = await fetch("/summary");
+        const summary = await response.json();
+        const summaryBox = document.getElementById("summary");
+        summaryBox.innerHTML = "";
+        const items = [
+            ["Băuturi", summary.drinks],
+            ["Pași", summary.steps],
+            ["Total ml", summary.totalMl],
+            ["Total secunde", summary.totalSeconds]
+        ];
+        for (const [title, value] of items) {
+            const box = document.createElement("div");
+            box.textContent = title + ": " + value;
+            summaryBox.appendChild(box);
+        }
+    }
+
+    async function addDrinkSummary(drink, label) {
+        const response = await fetch("/drinks/" + drink.id + "/summary");
+        const summary = await response.json();
+        const info = document.createElement("span");
+        info.className = "drink-summary";
+        info.textContent = summary.steps + " pași · " + summary.totalMl + " ml · " + summary.totalSeconds + " s";
+        label.appendChild(info);
     }
 
     function renderElement(element) {
@@ -134,6 +178,9 @@
         label.appendChild(badge);
         label.appendChild(renderContent(element));
         node.appendChild(label);
+        if (element.type === "Drink") {
+            addDrinkSummary(element, label);
+        }
 
         if (element.children) {
             for (const child of element.children) {
