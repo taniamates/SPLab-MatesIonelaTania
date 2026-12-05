@@ -40,7 +40,7 @@ public class SummaryVisitor implements Visitor {
     @Override
     public void visit(Ingredient ingredient) {
         if (ingredient.getMl() != null) {
-            totalMl += ingredient.getMl();
+            totalMl += ingredient.getMl() * portions;
         }
     }
 
@@ -65,5 +65,10 @@ public class SummaryVisitor implements Visitor {
 
     public int getTotalSeconds() {
         return totalSeconds;
+    }
+    private final int portions;
+
+    public SummaryVisitor(int portions) {
+        this.portions = portions;
     }
 }
