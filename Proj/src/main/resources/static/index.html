@@ -1,0 +1,217 @@
+<!DOCTYPE html>
+<html lang="ro">
+<head>
+    <meta charset="UTF-8">
+    <title>Cafe Recipes</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: #f7f1ea;
+            color: #3b2a20;
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 24px;
+        }
+        h1 {
+            color: #6f4e37;
+        }
+        form {
+            display: flex;
+            gap: 6px;
+            margin: 6px 0;
+        }
+        input {
+            padding: 4px 6px;
+            border: 1px solid #c9b29b;
+            border-radius: 4px;
+        }
+        button {
+            padding: 4px 10px;
+            border: none;
+            border-radius: 4px;
+            background: #6f4e37;
+            color: white;
+            cursor: pointer;
+        }
+        .node {
+            margin: 6px 0 0 20px;
+            padding-left: 10px;
+            border-left: 2px solid #d9c4ae;
+        }
+        .label {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .badge {
+            font-size: 12px;
+            background: #e8d8c6;
+            border-radius: 10px;
+            padding: 2px 8px;
+        }
+        .Category > .label {
+            font-size: 20px;
+            font-weight: bold;
+        }
+        .Drink > .label {
+            font-size: 17px;
+            font-weight: bold;
+        }
+        .photo {
+            max-width: 160px;
+            border-radius: 6px;
+        }
+        details {
+            margin: 4px 0 4px 20px;
+        }
+        summary {
+            cursor: pointer;
+            color: #6f4e37;
+        }
+    </style>
+</head>
+<body>
+<h1>Cafe Recipes</h1>
+
+<form id="category-form">
+    <input id="category-name" placeholder="Categorie nouă" required>
+    <button>Adaugă categoria</button>
+</form>
+
+<div id="tree"></div>
+
+<script>
+    const labels = {
+        Category: "Categorie",
+        Drink: "Băutură",
+        Step: "Pas",
+        Instruction: "Instrucțiune",
+        Photo: "Poză",
+        Ingredient: "Ingredient",
+        PrepTime: "Timp"
+    };
+
+    const parentPaths = {
+        Category: "categories",
+        Drink: "drinks",
+        Step: "steps"
+    };
+
+    const childForms = {
+        Category: [
+            {path: "drinks", button: "Adaugă băutura", fields: [["name", "Nume băutură", "text"]]}
+        ],
+        Drink: [
+            {path: "steps", button: "Adaugă pasul", fields: [["name", "Nume pas", "text"]]}
+        ],
+        Step: [
+            {path: "instructions", button: "Adaugă instrucțiunea", fields: [["text", "Instrucțiune", "text"]]},
+            {path: "photos", button: "Adaugă poza", fields: [["url", "Link poză", "url"]]},
+            {path: "ingredients", button: "Adaugă ingredientul", fields: [["name", "Ingredient", "text"], ["ml", "ml", "number"]]},
+            {path: "prep-times", button: "Adaugă timpul", fields: [["seconds", "Secunde", "number"]]}
+        ]
+    };
+
+    async function loadTree() {
+        const response = await fetch("/categories");
+        const categories = await response.json();
+        const tree = document.getElementById("tree");
+        tree.innerHTML = "";
+        for (const category of categories) {
+            tree.appendChild(renderElement(category));
+        }
+    }
+
+    function renderElement(element) {
+        const node = document.createElement("div");
+        node.className = "node " + element.type;
+
+        const label = document.createElement("div");
+        label.className = "label";
+        const badge = document.createElement("span");
+        badge.className = "badge";
+        badge.textContent = labels[element.type];
+        label.appendChild(badge);
+        label.appendChild(renderContent(element));
+        node.appendChild(label);
+
+        if (element.children) {
+            for (const child of element.children) {
+                node.appendChild(renderElement(child));
+            }
+            node.appendChild(renderForms(element));
+        }
+        return node;
+    }
+
+    function renderContent(element) {
+        if (element.type === "Photo") {
+            const image = document.createElement("img");
+            image.className = "photo";
+            image.src = element.url;
+            return image;
+        }
+        const text = document.createElement("span");
+        if (element.type === "Ingredient") {
+            text.textContent = element.name + " — " + element.ml + " ml";
+        } else if (element.type === "PrepTime") {
+            text.textContent = element.seconds + " s";
+        } else if (element.type === "Instruction") {
+            text.textContent = element.text;
+        } else {
+            text.textContent = element.name;
+        }
+        return text;
+    }
+
+    function renderForms(element) {
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = "+ adaugă";
+        details.appendChild(summary);
+        for (const option of childForms[element.type]) {
+            const form = document.createElement("form");
+            for (const [name, placeholder, type] of option.fields) {
+                const input = document.createElement("input");
+                input.name = name;
+                input.placeholder = placeholder;
+                input.type = type;
+                input.required = true;
+                form.appendChild(input);
+            }
+            const button = document.createElement("button");
+            button.textContent = option.button;
+            form.appendChild(button);
+            form.addEventListener("submit", async event => {
+                event.preventDefault();
+                const body = {};
+                for (const input of form.querySelectorAll("input")) {
+                    body[input.name] = input.type === "number" ? Number(input.value) : input.value;
+                }
+                await postJson("/" + parentPaths[element.type] + "/" + element.id + "/" + option.path, body);
+            });
+            details.appendChild(form);
+        }
+        return details;
+    }
+
+    async function postJson(url, body) {
+        await fetch(url, {
+            method: "POST",
+            headers: {"Content-Type": "application/json"},
+            body: JSON.stringify(body)
+        });
+        await loadTree();
+    }
+
+    document.getElementById("category-form").addEventListener("submit", async event => {
+        event.preventDefault();
+        const input = document.getElementById("category-name");
+        await postJson("/categories", {name: input.value});
+        input.value = "";
+    });
+
+    loadTree();
+</script>
+</body>
+</html>
