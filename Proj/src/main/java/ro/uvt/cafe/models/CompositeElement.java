@@ -6,6 +6,7 @@ import jakarta.persistence.OneToMany;
 import jakarta.persistence.OrderColumn;
 import java.util.ArrayList;
 import java.util.List;
+import ro.uvt.cafe.visitors.Visitor;
 
 @Entity
 public abstract class CompositeElement extends Element {
@@ -33,5 +34,11 @@ public abstract class CompositeElement extends Element {
 
     public void add(Element child) {
         children.add(child);
+    }
+
+    protected void acceptChildren(Visitor visitor) {
+        for (Element child : children) {
+            child.accept(visitor);
+        }
     }
 }

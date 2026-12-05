@@ -2,6 +2,7 @@ package ro.uvt.cafe.models;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import ro.uvt.cafe.visitors.Visitor;
 
 @Entity
 public class Photo extends Element {
@@ -18,5 +19,10 @@ public class Photo extends Element {
 
     public String getUrl() {
         return url;
+    }
+
+    @Override
+    public void accept(Visitor visitor) {
+        visitor.visit(this);
     }
 }
