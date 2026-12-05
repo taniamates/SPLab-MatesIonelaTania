@@ -224,6 +224,28 @@
         .line:hover .leaf-action {
             visibility: visible;
         }
+        .portions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 12px;
+        }
+        .portion-button {
+            width: 28px;
+            height: 28px;
+            padding: 0;
+            border: 1px solid #cdbfb2;
+            border-radius: 50%;
+            background: transparent;
+            color: #2e2520;
+        }
+        .portion-button:hover {
+            background: #f1e6da;
+        }
+        .portion-button:disabled {
+            opacity: 0.3;
+            cursor: default;
+        }
         .edit-form {
             flex: 1;
             margin-top: 0;
@@ -282,6 +304,7 @@
     let selectedId = Number(new URLSearchParams(location.search).get("drink")) || null;
     let activeStepId = null;
     let editingId = null;
+    let portions = 1;
     let lastChoice = 0;
     const elements = new Map();
     const parents = new Map();
@@ -317,6 +340,7 @@
         selectedId = id;
         activeStepId = null;
         editingId = null;
+        portions = 1;
         renderMenu();
         renderPanel();
     }
@@ -400,7 +424,7 @@
             actions.appendChild(editButton(drink, "link-button quiet"));
             actions.appendChild(deleteButton(drink, "Ștergi băutura „" + drink.name + "” cu toți pașii ei?"));
             const prepare = text("a", "Prepară", "prepare-link");
-            prepare.href = "prepare.html?drink=" + drink.id;
+            prepare.href = "prepare.html?drink=" + drink.id + "&portions=" + portions;
             actions.appendChild(prepare);
             titleRow.appendChild(actions);
         }
@@ -408,6 +432,7 @@
         const meta = text("div", "", "muted");
         content.appendChild(meta);
         fillDrinkSummary(drink, meta);
+        content.appendChild(renderPortions());
 
         const steps = document.createElement("div");
         steps.className = "steps";
@@ -480,7 +505,7 @@
             image.src = leaf.url;
             line.appendChild(image);
         } else if (leaf.type === "Ingredient") {
-            line.appendChild(text("span", leaf.ml + " ml ", "amount"));
+            line.appendChild(text("span", leaf.ml * portions + " ml ", "amount"));
             line.appendChild(text("span", leaf.name, ""));
         } else if (leaf.type === "PrepTime") {
             line.appendChild(text("span", leaf.seconds + " secunde", "muted"));
@@ -551,6 +576,26 @@
         });
 
         return box;
+    }
+
+    function renderPortions() {
+        const row = document.createElement("div");
+        row.className = "portions";
+        const minus = text("button", "−", "portion-button");
+        minus.disabled = portions === 1;
+        minus.addEventListener("click", () => {
+            portions--;
+            renderPanel();
+        });
+        const plus = text("button", "+", "portion-button");
+        plus.addEventListener("click", () => {
+            portions++;
+            renderPanel();
+        });
+        row.appendChild(minus);
+        row.appendChild(text("span", count(portions, "porție", "porții"), ""));
+        row.appendChild(plus);
+        return row;
     }
 
     function editButton(element, className) {
@@ -629,7 +674,7 @@
     }
 
     async function fillDrinkSummary(drink, meta) {
-        const response = await fetch("/drinks/" + drink.id + "/summary");
+        const response = await fetch("/drinks/" + drink.id + "/summary?portions=" + portions);
         const summary = await response.json();
         meta.textContent = count(summary.steps, "pas", "pași") + " · " + summary.totalMl + " ml · " + summary.totalSeconds + " secunde";
     }

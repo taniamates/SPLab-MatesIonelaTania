@@ -24,6 +24,8 @@ import ro.uvt.cafe.visitors.SummaryVisitor;
 import java.util.Optional;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+
 @RestController
 public class TreeController {
 
@@ -106,7 +108,7 @@ public class TreeController {
 
     @GetMapping("/summary")
     public SummaryVisitor getSummary() {
-        SummaryVisitor visitor = new SummaryVisitor();
+        SummaryVisitor visitor = new SummaryVisitor(1);
         for (Category category : categoryRepository.findAll()) {
             category.accept(visitor);
         }
@@ -114,11 +116,17 @@ public class TreeController {
     }
 
     @GetMapping("/drinks/{id}/summary")
-    public SummaryVisitor getDrinkSummary(@PathVariable("id") Integer id) {
-        SummaryVisitor visitor = new SummaryVisitor();
+    public SummaryVisitor getDrinkSummary(@PathVariable("id") Integer id,
+                                          @RequestParam(value = "portions", defaultValue = "1") int portions) {
+        if (portions < 1) {
+            throw new ResponseStatusException(HttpStatus.BAD_REQUEST, "Portions must be at least 1");
+        }
+        SummaryVisitor visitor = new SummaryVisitor(portions);
         findDrink(id).accept(visitor);
         return visitor;
     }
+
+
     @GetMapping("/drinks/{id}")
     public Drink getDrink(@PathVariable("id") Integer id) {
         return findDrink(id);

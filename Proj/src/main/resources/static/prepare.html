@@ -237,6 +237,7 @@
     const otherColors = ["#c9a27a", "#8a6d57", "#d9b38c", "#a3836a"];
 
     const drinkId = new URLSearchParams(location.search).get("drink");
+    const portions = Number(new URLSearchParams(location.search).get("portions")) || 1;
     let drink = null;
     let steps = [];
     let ingredients = [];
@@ -255,7 +256,7 @@
         drink = await response.json();
         steps = drink.children.filter(child => child.type === "Step");
         ingredients = steps.flatMap(step => step.children.filter(child => child.type === "Ingredient"));
-        document.getElementById("drink-name").textContent = drink.name;
+        document.getElementById("drink-name").textContent = drink.name + (portions > 1 ? " · " + portions + " porții" : "");
         document.getElementById("back").href = "index.html?drink=" + drink.id;
         buildCup();
         showStep(0);
@@ -294,7 +295,7 @@
             const height = added && totalMl > 0 ? (ingredient.ml || 0) / totalMl * 100 : 0;
             document.getElementById("layer-" + ingredient.id).style.height = height + "%";
         }
-        document.getElementById("cup-label").textContent = addedMl + " / " + totalMl + " ml";
+        document.getElementById("cup-label").textContent = addedMl * portions + " / " + totalMl * portions + " ml";
     }
 
     function showStep(index) {
@@ -383,7 +384,7 @@
         row.className = "ingredient" + (addedIngredients.has(ingredient.id) ? " added" : "");
         const box = text("span", addedIngredients.has(ingredient.id) ? "✓" : "", "box");
         row.appendChild(box);
-        row.appendChild(text("span", ingredient.ml + " ml " + ingredient.name, "ingredient-text"));
+        row.appendChild(text("span", ingredient.ml * portions + " ml " + ingredient.name, "ingredient-text"));
         row.addEventListener("click", () => {
             if (addedIngredients.has(ingredient.id)) {
                 addedIngredients.delete(ingredient.id);
