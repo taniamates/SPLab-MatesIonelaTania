@@ -21,6 +21,8 @@ import java.util.List;
 import org.springframework.web.bind.annotation.GetMapping;
 import ro.uvt.cafe.persistence.CategoryRepository;
 import ro.uvt.cafe.visitors.SummaryVisitor;
+import java.util.Optional;
+import org.springframework.web.bind.annotation.DeleteMapping;
 
 @RestController
 public class TreeController {
@@ -120,5 +122,18 @@ public class TreeController {
     @GetMapping("/drinks/{id}")
     public Drink getDrink(@PathVariable("id") Integer id) {
         return findDrink(id);
+    }
+    @DeleteMapping("/elements/{id}")
+    public ResponseEntity<Void> deleteElement(@PathVariable("id") Integer id) {
+        Element element = elementRepository.findById(id)
+                .orElseThrow(() -> new ResponseStatusException(HttpStatus.NOT_FOUND, "Element not found: " + id));
+        Optional<CompositeElement> parent = elementRepository.findParentOf(id);
+        if (parent.isPresent()) {
+            parent.get().getChildren().remove(element);
+            elementRepository.save(parent.get());
+        } else {
+            elementRepository.delete(element);
+        }
+        return ResponseEntity.noContent().build();
     }
 }
